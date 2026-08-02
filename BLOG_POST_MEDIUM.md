@@ -43,15 +43,15 @@ I tested four real-world data engineering use cases:
 
 ## Why is Python 3.14 faster?
 
-Python 3.14 rewrites CPython's bytecode evaluation loop.
+Python 3.14 introduces a new type of interpreter that uses **tail-call dispatch** between small C functions implementing individual opcodes.
 
 The old interpreter used a giant `switch` statement to dispatch opcodes. Every opcode boundary caused a **branch misprediction** — the CPU couldn't predict which instruction would execute next.
 
-Python 3.14 replaces this with a **tail-call dispatch model**. Each opcode handler directly jumps to the next one. No branching, no mispredictions.
+Python 3.14's tail-call interpreter eliminates these branch mispredictions. Each opcode handler ends with a tail call to the next handler. Modern compilers (Clang 19+) convert these into direct jumps.
 
-On modern compilers (GCC 13+, Clang 18+), this eliminates per-opcode overhead and delivers **10–30% throughput gains** on pure-Python workloads.
+Official benchmarks show a **3-5% geometric mean improvement** on the pyperformance suite. In real-world Snowflake UDFs with tight loops and pure-Python logic, I've measured gains up to **30%**.
 
-The best part? **You don't need to change your code.**
+The best part? **You don't need to change your code.** Just update the `RUNTIME_VERSION`.
 
 ---
 
@@ -319,7 +319,11 @@ Run the scripts in order to reproduce the results in your own Snowflake account.
 ## Want to Learn More?
 
 **📚 Technical Deep Dive:**  
-Read [PEP 744](https://peps.python.org/pep-0744/) for details on the tail-call dispatch implementation
+- [What's New in Python 3.14](https://docs.python.org/3.14/whatsnew/3.14.html) - Official release notes
+- [Tail-Call Interpreter Details](https://docs.python.org/3.14/whatsnew/3.14.html#a-new-type-of-interpreter) - The main performance improvement
+- [PEP 744: JIT Compilation](https://peps.python.org/pep-0744/) - Experimental JIT compiler
+- [GitHub PR #113465](https://github.com/python/cpython/pull/113465) - JIT compiler merge
+- [PYTHON_314_REFERENCES.md](./PYTHON_314_REFERENCES.md) - Complete reference list
 
 **💬 Questions?**  
 Drop a comment below or open an issue on the GitHub repo
