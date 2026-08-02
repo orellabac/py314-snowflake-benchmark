@@ -91,7 +91,7 @@ You ingest data from multiple sources with different timestamp formats:
 - Verbose: `July 17, 2024`
 - Unix epoch: `1721231700`
 
-Snowflake's `TRY_TO_TIMESTAMP` doesn't handle all of these gracefully.
+Snowflake's `TRY_TO_TIMESTAMP` with AUTO format detection fails on European date formats (DD-MM-YYYY, DD/MM/YYYY) and verbose month names, returning NULL. While you can parse these by specifying formats explicitly (`TRY_TO_TIMESTAMP('17-07-2024', 'DD-MM-YYYY')`), multi-source ingestion pipelines often don't know the format in advance.
 
 ### The Solution
 
