@@ -130,7 +130,7 @@ Master Data Management pipelines need to find duplicate entity records. You bloc
 
 The comparison? **Levenshtein edit distance** — how many character edits separate two strings.
 
-Snowflake SQL has no built-in Levenshtein function.
+While Snowflake provides `EDITDISTANCE()` for basic Levenshtein calculation, large-scale deduplication benefits from a partitioned UDTF that processes blocks in parallel with optimized memory usage.
 
 ### The Solution
 
